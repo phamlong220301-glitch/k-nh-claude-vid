@@ -39,7 +39,7 @@ Chỉ đăng video có trạng thái **Đã duyệt** do người dùng chọn. 
 
 1. `len-drive V11 "<tệp>"`, rồi ghi link, MD5 vào trang Video.
 2. `len-youtube V11 --tieu-de "..." --mo-ta "..." --the "a,b" --gio 2027-01-12T07:00:00+07:00`. Chỉ thêm `--cho-tre-em` khi người dùng đã chọn cho video đó.
-3. TikTok và Instagram: tải video lên Buffer và hẹn giờ tự đăng. Gói miễn phí giữ tối đa 10 bài chờ mỗi kênh, nên nạp 8 bài thứ Hai, 7 bài thứ Năm.
+3. TikTok và Instagram: tải video lên Buffer bằng `upload_asset` (truyền `file`, rồi PUT tới `uploads.buffer.com`), chờ `list_assets` báo `ready`, sau đó `create_post` với `customScheduled` và `automatic`. Instagram dùng loại `reel`. Một tệp đã tải dùng được cho cả hai kênh. Gói miễn phí giữ tối đa 10 bài chờ mỗi kênh, nên nạp 8 bài thứ Hai, 7 bài thứ Năm.
 4. Ghi ba dòng vào trang **Đăng bài** với trạng thái "Đã hẹn". Sau giờ đăng, mở link kiểm tra rồi mới đổi thành "Đã đăng" và chạy `ghi-dang V11 TikTok <link>` cho từng nền tảng.
 5. Bài lỗi: ghi "Lỗi" cùng lý do. Kiểm tra bài đã lên chưa trước khi gửi lại.
 
