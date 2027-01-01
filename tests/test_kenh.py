@@ -117,3 +117,19 @@ def test_so_lieu_youtube(moi):
     pt = SimpleNamespace(reports=lambda: SimpleNamespace(query=lambda **k: YeuCau({"rows": [["yt1", 2, 31]]})))
     d = kenh.so_lieu_youtube(yt, pt)[0]
     assert (d["ma"], d["xem"], d["chia_se"], d["xem_trung_binh_giay"]) == ("V1", 9, 2, 31)
+
+
+def test_video_khong_len_youtube_van_don_duoc(moi):
+    luu(moi)
+    for n in ("TikTok", "Instagram"): kenh.ghi_dang("V1", n, "https://x")
+    assert kenh.don_may(moi.goc, xoa=True, drive=moi.drive)["video"] == [] and moi.tep.exists()
+    kenh.chon_nen_tang("V1", ["TikTok", "Instagram"])
+    with pytest.raises(kenh.Loi): kenh.len_youtube("V1", "T", "", [], "2099-01-01T00:00:00+07:00", youtube=YoutubeGia())
+    kenh.don_may(moi.goc, xoa=True, drive=moi.drive)
+    assert not moi.tep.exists()
+
+
+def test_khong_bo_youtube_khi_da_tai_len(moi):
+    luu(moi)
+    so = kenh.doc_so(); so["video"]["V1"]["youtube_id"] = "yt1"; kenh.ghi_so(so)
+    with pytest.raises(kenh.Loi): kenh.chon_nen_tang("V1", ["TikTok"])

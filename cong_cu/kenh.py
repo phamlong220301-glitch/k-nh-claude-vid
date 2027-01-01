@@ -130,6 +130,26 @@ def doc_gio(chuoi):
     return gio.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def nen_tang_can(muc):
+    """Các nền tảng video phải lên. Chưa chọn thì coi như đủ ba, để không xoá nhầm."""
+    return muc.get("nen_tang") or list(NEN_TANG)
+
+
+def chon_nen_tang(ma, nen_tang):
+    so = doc_so()
+    muc = so["video"].get(ma)
+    if not muc:
+        raise Loi(f"Chưa có {ma} trong sổ.")
+    la = [n for n in nen_tang if n not in NEN_TANG]
+    if la or not nen_tang:
+        raise Loi("Hãy chọn ít nhất một trong: " + ", ".join(NEN_TANG))
+    if muc.get("youtube_id") and "YouTube Shorts" not in nen_tang:
+        raise Loi(f"{ma} đã tải lên YouTube nên không bỏ YouTube được.")
+    muc["nen_tang"] = [n for n in NEN_TANG if n in nen_tang]
+    ghi_so(so)
+    return muc
+
+
 def len_youtube(ma, tieu_de, mo_ta, the, gio, cho_tre_em=False, noi_dung_ai=False, youtube=None, media=tep_mp4):
     so = doc_so()
     muc = so["video"].get(ma)
@@ -137,6 +157,8 @@ def len_youtube(ma, tieu_de, mo_ta, the, gio, cho_tre_em=False, noi_dung_ai=Fals
         raise Loi(f"{ma} chưa lưu lên Drive. Chạy len-drive trước.")
     if muc.get("youtube_id"):
         raise Loi(f"{ma} đã tải lên YouTube: {muc['youtube_id']}")
+    if "YouTube Shorts" not in nen_tang_can(muc):
+        raise Loi(f"{ma} không nằm trong nhóm đăng YouTube.")
     if len(tieu_de) > 100:
         raise Loi("Tiêu đề YouTube tối đa 100 ký tự.")
     if md5(muc["tep"]) != muc["md5"]:
@@ -197,7 +219,7 @@ def ly_do_giu(muc, goc, drive):
         return "không còn trên máy"
     if tep.suffix.lower() != ".mp4" or not tep.is_relative_to(goc):
         return "nằm ngoài thư mục được phép dọn"
-    thieu = [n for n in NEN_TANG if not muc["dang"].get(n)]
+    thieu = [n for n in nen_tang_can(muc) if not muc["dang"].get(n)]
     if thieu:
         return "chưa đăng: " + ", ".join(thieu)
     if md5(tep) != muc["md5"]:
@@ -256,6 +278,8 @@ def main(argv=None):
     lenh.add_parser("dang-nhap")
     a = lenh.add_parser("len-drive")
     a.add_argument("ma"), a.add_argument("tep")
+    a = lenh.add_parser("chon-nen-tang")
+    a.add_argument("ma"), a.add_argument("nen_tang", nargs="+", choices=NEN_TANG)
     a = lenh.add_parser("len-youtube")
     a.add_argument("ma")
     a.add_argument("--tieu-de", required=True)
@@ -279,6 +303,8 @@ def main(argv=None):
             kq = {"dang_nhap": "xong"}
         elif t.lenh == "len-drive":
             kq = len_drive(t.ma, t.tep)
+        elif t.lenh == "chon-nen-tang":
+            kq = chon_nen_tang(t.ma, t.nen_tang)
         elif t.lenh == "len-youtube":
             the = [x.strip() for x in t.the.split(",") if x.strip()]
             kq = len_youtube(t.ma, t.tieu_de, t.mo_ta, the, t.gio, t.cho_tre_em, t.noi_dung_ai)
